@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente de Desarrollo Interactivo</title>
+    <style>
+        /* ... (Estilos CSS con paleta Verde/Naranja - Sin cambios) ... */
+        :root { --primary-teal: #20c997; --dark-teal: #00796b; --accent-orange: #fd7e14; --light-bg: #f8f9fa; --white: #ffffff; --light-grey: #e9ecef; --medium-grey: #ced4da; --dark-grey-text: #343a40; --muted-text: #6c757d; --code-bg: #f5f5f5; --table-header-bg: #e0f2f7; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--light-bg); color: var(--dark-grey-text); line-height: 1.6; margin: 0; padding: 0; height: 100vh; display: flex; flex-direction: column; }
+        header { background-color: var(--primary-teal); color: var(--white); text-align: center; padding: 15px; font-size: 1.5em; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 10; font-weight: 500; }
+        #page-container { display: flex; flex-grow: 1; overflow: hidden; }
+        #chat-column { width: 40%; min-width: 350px; background-color: var(--white); border-right: 1px solid var(--light-grey); display: flex; flex-direction: column; height: 100%; }
+        #chat-window { flex-grow: 1; padding: 20px; overflow-y: auto; }
+        .message { margin-bottom: 12px; padding: 10px 15px; border-radius: 18px; max-width: 85%; line-height: 1.4; word-wrap: break-word; }
+        .user-message { background-color: var(--accent-orange); color: var(--white); margin-left: auto; border-bottom-right-radius: 4px; }
+        .bot-message { background-color: var(--light-grey); color: var(--dark-grey-text); margin-right: auto; border-bottom-left-radius: 4px; }
+        .bot-loading-message { background-color: var(--light-grey); color: var(--muted-text); font-style: italic; margin-right: auto; border-bottom-left-radius: 4px; }
+        #input-area { display: flex; flex-direction: column; padding: 15px; border-top: 1px solid var(--light-grey); background-color: var(--white); }
+        #lang-selector-area { margin-bottom: 10px; display: flex; align-items: center; }
+        #lang-selector-area label { margin-right: 10px; font-weight: 600; font-size: 0.9em; color: var(--muted-text); }
+        #language-select { flex-grow: 1; border: 1px solid var(--medium-grey); border-radius: 8px; padding: 8px 12px; font-size: 15px; background-color: var(--white); cursor: pointer; color: var(--dark-grey-text); }
+        #bottom-input-bar { display: flex; }
+        #message-input { flex-grow: 1; border: 1px solid var(--medium-grey); border-radius: 20px; padding: 10px 15px; font-size: 16px; margin-right: 10px; color: var(--dark-grey-text); }
+        #message-input::placeholder { color: var(--muted-text); opacity: 0.8; }
+        #send-button { border: none; background-color: var(--primary-teal); color: var(--white); padding: 10px 20px; border-radius: 20px; font-size: 16px; cursor: pointer; transition: background-color 0.2s ease; }
+        #send-button:hover { background-color: var(--dark-teal); }
+        #viewer-column { width: 60%; flex-grow: 1; overflow-y: auto; padding: 25px; background-color: var(--light-bg); }
+        .paso-card { background-color: var(--white); border: 1px solid var(--light-grey); border-radius: 8px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); overflow: hidden; }
+        .paso-header { background-color: var(--white); color: var(--dark-teal); padding: 15px 25px; border-bottom: 1px solid var(--light-grey); }
+        .paso-header h2 { margin: 0; font-size: 1.4em; font-weight: 600; }
+        .paso-body { padding: 25px; }
+        .paso-body.empty { display: none; } /* Todavía útil si una sección viene vacía */
+        pre { background-color: var(--code-bg); color: var(--dark-grey-text); padding: 15px; border: 1px solid var(--light-grey); border-radius: 5px; overflow-x: auto; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace; font-size: 0.9em; line-height: 1.5; }
+        ul, ol { padding-left: 20px; margin-top: 0.5rem; margin-bottom: 1rem; }
+        li { margin-bottom: 0.3rem; }
+        strong { color: var(--dark-grey-text); font-weight: 600; }
+        code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace; background-color: var(--light-grey); padding: 2px 5px; border-radius: 4px; font-size: 0.9em; color: #d63384; }
+        pre code { background-color: transparent; color: inherit; padding: 0; border-radius: 0; font-size: inherit; }
+        .paso-4-layout { display: flex; flex-wrap: wrap; gap: 25px; }
+        .paso-4-alternativas { flex: 1; min-width: 280px; }
+        .paso-4-cuadro { flex: 1.5; min-width: 350px; border-left: 1px solid var(--light-grey); padding-left: 25px; }
+        .paso-4-cuadro h3, .paso-4-alternativas h3 { margin-top: 0; color: var(--dark-grey-text); }
+        .paso-4-cuadro p { margin-top: 15px; font-style: italic; color: var(--muted-text); }
+        .comparative-table { width: 100%; border-collapse: collapse; font-size: 0.9em; margin-top: 15px; border: 1px solid var(--medium-grey); }
+        .comparative-table th, .comparative-table td { border: 1px solid var(--light-grey); padding: 10px 12px; text-align: left; vertical-align: middle; }
+        .comparative-table thead th { background-color: var(--table-header-bg); color: var(--dark-teal); text-align: center; font-weight: 600; }
+        .comparative-table thead th:first-child, .comparative-table tbody td:first-child { text-align: left; font-weight: 600; background-color: var(--table-header-bg); }
+        .comparative-table tbody td, .comparative-table tfoot td { text-align: center; }
+        .comparative-table tfoot { font-weight: 600; background-color: var(--table-header-bg); color: var(--dark-teal); }
+        .comparative-table tfoot td:first-child { text-align: left; }
+        .ipo-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95em; border: 1px solid var(--medium-grey); }
+        .ipo-table th, .ipo-table td { border: 1px solid var(--medium-grey); padding: 12px; text-align: left; vertical-align: top; }
+        .ipo-table th { background-color: var(--table-header-bg); color: var(--dark-teal); font-size: 1.05em; width: 33.33%; font-weight: 600; }
+        .ipo-table td { background-color: var(--white); line-height: 1.5; }
+        .initial-placeholder { text-align: center; color: var(--muted-text); margin-top: 50px; font-size: 1.1em; font-style: italic; }
+        h3 { margin-bottom: 0.5rem; }
+        .paso-body > *:last-child { margin-bottom: 0; }
+        .paso-body > strong { margin-bottom: 0.3rem; display: block; }
+    </style>
+</head>
+<body>
+    <header>Asistente de Desarrollo Interactivo</header>
+    <div id="page-container">
+        <div id="chat-column">
+            <div id="chat-window">
+                <div class="message bot-message">¡Hola! Elige un lenguaje y escribe una solicitud (ej: "crea un programa que...") para generar un plan de desarrollo.</div>
+            </div>
+            <div id="input-area">
+                <div id="lang-selector-area">
+                    <label for="language-select">Lenguaje:</label>
+                    <select id="language-select">
+                        <option value="Python">Python</option>
+                        <option value="Java">Java</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="C++">C++</option>
+                        <option value="C#">C#</option>
+                        <option value="C">C</option>
+                        <option value="PHP">PHP</option>
+                        <option value="Ruby">Ruby</option>
+                        <option value="Go">Go</option>
+                        <option value="Swift">Swift</option>
+                        <option value="TypeScript">TypeScript</option>
+                    </select>
+                </div>
+                <div id="bottom-input-bar">
+                    <input type="text" id="message-input" placeholder="Escribe tu solicitud...">
+                    <button id="send-button">Enviar</button>
+                </div>
+            </div>
+        </div>
+        <div id="viewer-column">
+            <div id="json-viewer-container">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Referencias a elementos del DOM ---
+        const chatWindow = document.getElementById('chat-window');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const jsonViewerContainer = document.getElementById('json-viewer-container');
+        const languageSelect = document.getElementById('language-select');
+        // Ya NO necesitamos initialKeys aquí
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', loadInitialJson);
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendMessage(); });
+
+        // --- Funciones Principales ---
+        async function loadInitialJson() {
+            try {
+                const response = await fetch('/get_json_data');
+                const data = await response.json();
+                if (data.initialState === true) {
+                    showInitialPlaceholder(jsonViewerContainer); // Mostrar placeholder al inicio
+                } else if (data.error) {
+                    jsonViewerContainer.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+                    showInitialPlaceholder(jsonViewerContainer); // Fallback
+                } else {
+                    renderJsonData(data, jsonViewerContainer); // Renderizar si hay datos guardados (poco probable ahora)
+                }
+            } catch (error) {
+                console.error('Error carga inicial:', error);
+                jsonViewerContainer.innerHTML = `<p style="color: red;">Error conexión.</p>`;
+                showInitialPlaceholder(jsonViewerContainer); // Fallback
+            }
+        }
+
+        function showInitialPlaceholder(container) {
+            container.innerHTML = `<p class="initial-placeholder">Esperando solicitud para generar el plan de desarrollo...</p>`;
+        }
+
+        // renderInitialStructure ya NO es necesaria y se puede eliminar si quieres
+
+        async function sendMessage() {
+            const messageText = messageInput.value.trim();
+            const selectedLanguage = languageSelect.value;
+            if (messageText === "") return;
+            appendChatMessage(messageText, 'user');
+            messageInput.value = "";
+            const loadingMessage = appendChatMessage("🧠💡 Procesando tu idea...", 'bot-loading');
+            try {
+                const response = await fetch('/send_message', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ message: messageText, language: selectedLanguage }) });
+                if (chatWindow.contains(loadingMessage)) chatWindow.removeChild(loadingMessage);
+                if (!response.ok) { const errorData = await response.json(); throw new Error(errorData.error || `Error servidor: ${response.status}`); }
+                const data = await response.json();
+                appendChatMessage(data.chat_response, 'bot');
+                // Si new_json_data es null o undefined (porque fue una resp de chat simple), no hacer nada en el visor
+                if (data.new_json_data) {
+                    jsonViewerContainer.innerHTML = ''; // Limpiar antes de renderizar
+                    renderJsonData(data.new_json_data, jsonViewerContainer);
+                }
+            } catch (error) { if (chatWindow.contains(loadingMessage)) chatWindow.removeChild(loadingMessage); console.error('Error envío:', error); appendChatMessage(`Error: ${error.message}`, 'bot'); }
+        }
+
+        function appendChatMessage(text, sender) { const el = document.createElement('div'); el.classList.add('message', `${sender}-message`); el.textContent = text; chatWindow.appendChild(el); chatWindow.scrollTop = chatWindow.scrollHeight; return el; }
+
+        function renderComparativeTable(cuadroData) { const table = document.createElement('table'); table.className = 'comparative-table'; const thead = document.createElement('thead'); const trHead = document.createElement('tr'); const thCriterio = document.createElement('th'); thCriterio.textContent = 'Criterios'; trHead.appendChild(thCriterio); (cuadroData.opciones || []).forEach(opcion => { const thOpcion = document.createElement('th'); thOpcion.textContent = opcion.opcion; trHead.appendChild(thOpcion); }); thead.appendChild(trHead); table.appendChild(thead); const tbody = document.createElement('tbody'); (cuadroData.criterios || []).forEach((criterio, criterioIndex) => { const trCriterio = document.createElement('tr'); const tdCriterio = document.createElement('td'); tdCriterio.textContent = criterio; trCriterio.appendChild(tdCriterio); (cuadroData.opciones || []).forEach(opcion => { const tdScore = document.createElement('td'); tdScore.textContent = (Array.isArray(opcion.puntuaciones) && opcion.puntuaciones.length > criterioIndex) ? opcion.puntuaciones[criterioIndex] : '-'; trCriterio.appendChild(tdScore); }); tbody.appendChild(trCriterio); }); table.appendChild(tbody); const tfoot = document.createElement('tfoot'); const trFoot = document.createElement('tr'); const tdTotalLabel = document.createElement('td'); const criteriosLength = Array.isArray(cuadroData.criterios) ? cuadroData.criterios.length : 0; const maxPuntaje = (criteriosLength * 5); tdTotalLabel.textContent = `Total (máx ${maxPuntaje})`; trFoot.appendChild(tdTotalLabel); (cuadroData.opciones || []).forEach(opcion => { const tdTotalScore = document.createElement('td'); tdTotalScore.textContent = opcion.total ?? '-'; trFoot.appendChild(tdTotalScore); }); tfoot.appendChild(trFoot); table.appendChild(tfoot); return table; }
+
+        // --- Funciones de Renderizado (renderObject CORREGIDA) ---
+        function renderJsonData(data, container) { container.innerHTML = ''; if (!data || !data.procesoDeDesarrollo) { showInitialPlaceholder(container); container.insertAdjacentHTML('afterbegin', '<p style="color: orange;">Error: Datos inválidos.</p>'); return; } const proceso = data.procesoDeDesarrollo; const esProgramable = proceso?.paso1_validacionSolicitud?.esProgramable ?? true; for (const key in proceso) { if (Object.hasOwnProperty.call(proceso, key)) { if (!esProgramable && key !== 'paso1_validacionSolicitud') continue; if (key === 'paso5_tablaIPO' || key === 'paso9_simulacion') continue; const stepData = proceso[key]; if(stepData) { const card = createStepCard(key, stepData); if (card) container.appendChild(card); } } } if (esProgramable) { if (proceso.paso5_tablaIPO) { const d = proceso.paso5_tablaIPO; const c = createSpecialCard("Análisis Entrada-Proceso-Salida", d.titulo, `<table class="ipo-table"><thead><tr><th>Entrada</th><th>Proceso</th><th>Salida</th></tr></thead><tbody><tr><td>${escapeHtml(d.entrada||'').replace(/\n/g,'<br>')}</td><td>${escapeHtml(d.proceso||'').replace(/\n/g,'<br>')}</td><td>${escapeHtml(d.salida||'').replace(/\n/g,'<br>')}</td></tr></tbody></table>`); if(c) container.appendChild(c); } if (proceso.paso4_solucionesAlternativas?.pseudocodigo) { const d = proceso.paso4_solucionesAlternativas.pseudocodigo; const c = createSpecialCard("Pseudocódigo", d.titulo, `<pre><code>${escapeHtml(d.codigo||'')}</code></pre>`); if(c) container.appendChild(c); } if (proceso.paso6_planDeAccion?.diagramaFlujoSVG) { const d = proceso.paso6_planDeAccion.diagramaFlujoSVG; if (d.svgString?.trim()) { const c = createSpecialCard("Diagrama de Flujo", d.titulo, d.svgString); if(c) container.appendChild(c); } } if (proceso.paso7_implementacion?.codigoEjemplo) { const d = proceso.paso7_implementacion.codigoEjemplo; const c = createSpecialCard("Código de Implementación", d.lenguaje, `<pre><code>${escapeHtml(d.codigo||'')}</code></pre>`); if(c) container.appendChild(c); } if (proceso.paso9_simulacion) { const d = proceso.paso9_simulacion; const c = createSpecialCard("Simulación de Ejecución", d.titulo, `<pre><code>${escapeHtml(d.simulacion||'')}</code></pre>`); if(c) container.appendChild(c); } } else { container.insertAdjacentHTML('beforeend', '<p style="color:#555;text-align:center;margin-top:20px;"><i>Solicitud no programable.</i></p>'); } }
+        function createStepCard(key, data) { if (!data || typeof data !== 'object') return null; const card = document.createElement('div'); card.className = 'paso-card'; const header = document.createElement('div'); header.className = 'paso-header'; header.innerHTML = `<h2>${formatStepTitle(key)}</h2>`; card.appendChild(header); const body = document.createElement('div'); body.className = 'paso-body'; try { if (key === 'paso1_validacionSolicitud' || key === 'paso3_analisisProblema' || key === 'paso5_seleccionMejorSolucion') { renderObject(data, body); } else if (key === 'paso2_identificacionProblema') { if (data.descripcionGeneral) { body.innerHTML = `<p>${escapeHtml(data.descripcionGeneral).replace(/\n/g,'<br>')}</p>`; } else { renderObject(data, body); } } else if (key === 'paso4_solucionesAlternativas') { const layout = document.createElement('div'); layout.className = 'paso-4-layout'; const altDiv = document.createElement('div'); altDiv.className = 'paso-4-alternativas'; altDiv.innerHTML = '<h3>Alternativas Propuestas</h3>'; if (data.alternativas && typeof data.alternativas === 'object') { for (const k in data.alternativas) { if (data.alternativas[k]) altDiv.innerHTML += `<p><strong>${escapeHtml(data.alternativas[k].titulo||'')}:</strong> ${escapeHtml(data.alternativas[k].descripcion||'')}</p>`; } } layout.appendChild(altDiv); const cuadroDiv = document.createElement('div'); cuadroDiv.className = 'paso-4-cuadro'; cuadroDiv.innerHTML = '<h3>Cuadro Comparativo</h3>'; if (data.cuadroComparativo) { cuadroDiv.appendChild(renderComparativeTable(data.cuadroComparativo)); cuadroDiv.innerHTML += `<p><strong>Conclusión:</strong> ${escapeHtml(data.cuadroComparativo.conclusion||'')}</p>`; } layout.appendChild(cuadroDiv); body.appendChild(layout); } else if (key === 'paso6_planDeAccion') { body.innerHTML = '<h3>Pasos del Plan:</h3>'; if (Array.isArray(data.pasos)) { const list = renderList(data.pasos); if(list) body.appendChild(list); } } else if (key === 'paso7_implementacion') { body.innerHTML = `<p><strong>Descripción de la Implementación:</strong></p><p>${escapeHtml(data.justificacion||'').replace(/\n/g,'<br>')}</p>`; } else if (key === 'paso8_evaluacion') { body.innerHTML = `<p>${escapeHtml(data.descripcion||'')}</p><h3>Casos de Prueba:</h3>`; if (Array.isArray(data.casosDePrueba)) { const list = renderList(data.casosDePrueba); if(list) body.appendChild(list); } body.innerHTML += `<p><strong>Resultado Evaluación:</strong> ${escapeHtml(data.resultadoEvaluacion||'')}</p>`; } else { renderObject(data, body); } } catch (e) { console.error(`Error render ${key}:`, e); body.innerHTML = `<p style="color:red;">Error.</p>`; } card.appendChild(body); return card; }
+        function createSpecialCard(headerTitle, subTitle, contentHtml) { try { const card=document.createElement('div'); card.className='paso-card'; const header=document.createElement('div'); header.className='paso-header'; header.innerHTML=`<h2>${escapeHtml(headerTitle||'')}</h2>`; card.appendChild(header); const body=document.createElement('div'); body.className='paso-body'; if(subTitle?.trim()){ body.innerHTML=`<h3>${escapeHtml(subTitle)}</h3>${contentHtml||''}`; }else{ body.innerHTML=contentHtml||''; } card.appendChild(body); return card; } catch(e){ console.error("Err SpecialCard:", e); return null; } }
+
+        // --- renderObject CORREGIDA ---
+        function renderObject(obj, parent) {
+            if (!obj || typeof obj !== 'object' || !parent || typeof parent.appendChild !== 'function') return;
+            for (const key in obj) {
+                if (!Object.hasOwnProperty.call(obj, key)) continue;
+                const value = obj[key];
+                try {
+                    const strong = document.createElement('strong');
+                    let formattedKey = key.replace(/([A-Z])/g, ' $1');
+                    formattedKey = formattedKey.charAt(0).toUpperCase() + formattedKey.slice(1);
+
+                    if (key === 'esProgramable') {
+                        const p = document.createElement('p'); // Usar párrafo para este caso especial
+                        strong.textContent = `Es Programable: `; p.appendChild(strong);
+                        const span = document.createElement('span'); span.textContent = value === true ? 'Sí' : (value === false ? 'No' : 'Ind.'); p.appendChild(span);
+                        parent.appendChild(p);
+                    } else if (Array.isArray(value)) {
+                        const containerDiv = document.createElement('div'); // Contenedor para etiqueta + lista
+                        containerDiv.style.marginBottom = '10px';
+                        strong.textContent = `${formattedKey}: `; containerDiv.appendChild(strong); // Añadir etiqueta
+                        const listElement = renderList(value);
+                        if (listElement) containerDiv.appendChild(listElement); // Añadir lista
+                        parent.appendChild(containerDiv);
+                    } else if (typeof value === 'object' && value !== null) {
+                        const containerDiv = document.createElement('div'); // Contenedor para etiqueta + objeto anidado
+                        containerDiv.style.marginBottom = '10px';
+                        strong.textContent = `${formattedKey}: `; containerDiv.appendChild(strong); // Añadir etiqueta
+                        const subDiv = document.createElement('div'); subDiv.style.paddingLeft = '20px';
+                        renderObject(value, subDiv); // Recursión
+                        containerDiv.appendChild(subDiv); // Añadir sub-div
+                        parent.appendChild(containerDiv);
+                    } else { // Valor simple
+                        const p = document.createElement('p'); // Usar párrafo
+                        strong.textContent = `${formattedKey}: `; p.appendChild(strong);
+                        const span = document.createElement('span'); span.innerHTML = escapeHtml(value).replace(/\n/g, '<br>'); p.appendChild(span);
+                        parent.appendChild(p);
+                    }
+                } catch (e) { console.error(`Err renderObj key '${key}':`, e); const errP = document.createElement('p'); errP.innerHTML = `<strong style="color:red;">Err ${key}</strong>`; parent.appendChild(errP); }
+            }
+        }
+
+        function renderList(arr) { if (!Array.isArray(arr)) return null; const ul = document.createElement('ul'); arr.forEach(item => { const li = document.createElement('li'); try { if (typeof item === 'object' && item !== null) { renderObject(item, li); } else { li.innerHTML = escapeHtml(item); } ul.appendChild(li); } catch (e) { console.error("Err renderList item:", e); } }); return ul; }
+        function formatStepTitle(key) { if(typeof key!=='string'||!key) return "?"; const rT={'paso5_tablaIPO':'Análisis IPO','pseudocodigo_ref':'Pseudocódigo','diagramaFlujoSVG_ref':'Diagrama','codigoEjemplo_ref':'Código','paso9_simulacion':'Simulación'}; if(rT[key]) return rT[key]; const p=key.split('_'); const nP=p[0].replace('paso',''); let t=p.length>1?p.slice(1).join('_').replace(/([A-Z])/g,' $1'):key.replace(/([A-Z])/g,' $1'); t=t.charAt(0).toUpperCase()+t.slice(1); if(nP==='1'&&key.startsWith('paso')) return t; else{ const num=parseInt(nP,10); if(!isNaN(num)&&key.startsWith('paso')){ if(key==='paso5_tablaIPO'||key==='paso9_simulacion') return t; return`Paso ${num-1}: ${t}`; }else{ return t; } } }
+        function escapeHtml(unsafe) { const str = String(unsafe?? ""); return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
+
+    </script>
+</body>
+</html>

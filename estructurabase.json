@@ -1,0 +1,73 @@
+{
+  "procesoDeDesarrollo": {
+    "paso1_validacionSolicitud": {
+      "solicitud": "Hacer un programa que sume dos numeros.",
+      "esProgramable": true,
+      "justificacion": "Solicitud clara y programable."
+    },
+    "paso2_identificacionProblema": {
+      "descripcionGeneral": "Calcular la suma de dos números ingresados por el usuario."
+    },
+    "paso3_analisisProblema": {
+      "hechos": ["Necesita dos entradas numéricas.", "Operación: suma.", "Una salida numérica."],
+      "informacionRequerida": ["Tipo de números (enteros/decimales).", "Origen (usuario/fijo)."],
+      "suposiciones": "Números decimales ingresados por usuario, resultado en pantalla."
+    },
+    "paso4_solucionesAlternativas": {
+      "alternativas": {
+        "alt1": { "titulo": "Valores Fijos", "descripcion": "Suma fija en código (ej: 5 + 10)." },
+        "alt2": { "titulo": "Entrada Consola", "descripcion": "Pedir números por consola." }
+      },
+      "cuadroComparativo": {
+        "criterios": ["Flexibilidad", "Facilidad", "UX"],
+        "opciones": [
+          { "opcion": "Valores Fijos", "puntuaciones": [1, 5, 2], "total": 8 },
+          { "opcion": "Entrada Consola", "puntuaciones": [5, 3, 4], "total": 12 }
+        ],
+        "mejorOpcion": "Entrada Consola",
+        "conclusion": "Entrada por consola es más flexible y útil."
+      },
+      "pseudocodigo": {
+        "titulo": "Pseudocodigo: Suma Interactiva",
+        "codigo": "INICIO\n  REAL n1, n2, suma\n  ESCRIBIR \"Num1:\"\n  LEER n1\n  ESCRIBIR \"Num2:\"\n  LEER n2\n  suma = n1 + n2\n  ESCRIBIR \"Suma: \" + suma\nFIN"
+      }
+    },
+    "paso5_seleccionMejorSolucion": {
+      "solucionSeleccionada": "Entrada Consola",
+      "razonamiento": "Entrada por consola es más flexible y útil."
+    },
+    "paso5_tablaIPO": {
+      "titulo": "Tabla IPO: Suma Interactiva",
+      "entrada": "Dos números (decimales/enteros) por consola.",
+      "proceso": "Leer num1, Leer num2, Calcular suma.",
+      "salida": "Resultado de la suma en consola."
+    },
+    "paso6_planDeAccion": {
+      "pasos": ["Inicio", "Pedir num1", "Leer num1", "Pedir num2", "Leer num2", "Calcular suma", "Mostrar suma", "Fin"],
+      "diagramaFlujoSVG": {
+        "titulo": "Diagrama SVG: Suma",
+        "svgString": "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='400'><defs><marker id='arrow-t5yG8' markerWidth='10' markerHeight='7' refX='0' refY='3.5' orient='auto'><polygon points='0 0, 10 3.5, 0 7'/></marker></defs><style>.box-t5yG8{fill:#e0f2f7;stroke:#00796b;stroke-width:2;}.para-t5yG8{fill:#fff;stroke:#00796b;stroke-width:2;}.line-t5yG8{stroke:#343a40;stroke-width:1.5;marker-end:url(#arrow-t5yG8);}</style><ellipse cx='90' cy='30' rx='50' ry='20' class='box-t5yG8'/><text x='90' y='35' text-anchor='middle'>Inicio</text><line x1='90' y1='50' x2='90' y2='80' class='line-t5yG8'/><polygon points='20,80 160,80 150,120 10,120' class='para-t5yG8'/><text x='90' y='105' text-anchor='middle'>Leer num1</text><line x1='90' y1='120' x2='90' y2='150' class='line-t5yG8'/><polygon points='20,150 160,150 150,190 10,190' class='para-t5yG8'/><text x='90' y='175' text-anchor='middle'>Leer num2</text><line x1='90' y1='190' x2='90' y2='220' class='line-t5yG8'/><rect x='30' y='220' width='120' height='40' class='box-t5yG8'/><text x='90' y='245' text-anchor='middle'>suma = num1+num2</text><line x1='90' y1='260' x2='90' y2='290' class='line-t5yG8'/><polygon points='20,290 160,290 150,330 10,330' class='para-t5yG8'/><text x='90' y='315' text-anchor='middle'>Escribir suma</text><line x1='90' y1='330' x2='90' y2='360' class='line-t5yG8'/><ellipse cx='90' cy='380' rx='50' ry='20' class='box-t5yG8'/><text x='90' y='385' text-anchor='middle'>Fin</text></svg>" 
+      }
+    },
+    "paso7_implementacion": {
+      "justificacion": "Se usará Python con input() para leer números...",
+      "codigoEjemplo": {
+        "lenguaje": "Python",
+        "codigo": "def sumar():\n try:\n  n1=float(input('N1: '))\n  n2=float(input('N2: '))\n  print(f'Suma: {n1+n2}')\n except ValueError:\n  print('Error: Entrada inválida')\nsumar()"
+      }
+    },
+    "paso8_evaluacion": {
+      "descripcion": "Verificar suma correcta y manejo de errores.",
+      "casosDePrueba": [
+        "Caso 1: Entrada: 5, 10 -> Salida Esperada: Suma: 15.0",
+        "Caso 2: Entrada: -2.5, 3.0 -> Salida Esperada: Suma: 0.5",
+        "Caso 3: Entrada: 'abc', 5 -> Salida Esperada: Error: Entrada inválida"
+      ],
+      "resultadoEvaluacion": "El código pasa los casos de prueba básicos."
+    },
+    "paso9_simulacion": {
+      "titulo": "Simulación Consola: Suma",
+      "simulacion": "N1: 10\nN2: 5.5\nSuma: 15.5\n\n---\nN1: Hola\nError: Entrada inválida"
+    }
+  }
+}
